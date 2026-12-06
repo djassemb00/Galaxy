@@ -1,0 +1,39 @@
+name: Publish Madar Android prerelease
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the current branch
+        uses: actions/checkout@v4
+
+      - name: Verify the APK before publishing
+        run: |
+          test -s apk/Madar-debug.apk
+          sha256sum -c apk/Madar-debug.apk.sha256
+
+      - name: Publish the Android debug prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.0-android-debug \
+            apk/Madar-debug.apk apk/Madar-debug.apk.sha256 \
+            --target "$GITHUB_SHA" \
+            --title 'مدار 0.1.0 — نسخة أندرويد تجريبية' \
+            --prerelease \
+            --notes 'نسخة تجريبية قابلة للتثبيت على Android 8.0 (API 26) أو أحدث. حمّل Madar-debug.apk وثبّته على هاتفك بعد السماح بالتثبيت من مصدر الملف. يحتوي الإصدار على بصمة SHA-256 للتحقق من سلامة التنزيل. نجح 16 اختبارًا وبناء أندرويد والتحقق من توقيع APK في GitHub Actions. هذا APK تجريبي موقّع بمفتاح تطوير، وليس إصدارًا إنتاجيًا للنشر على Play Store؛ ولم يُختبر بعد على هاتف فعلي.'
+
+      - name: Confirm that both release assets are available
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v0.1.0-android-debug --json url,isDraft,isPrerelease,assets \
+            --jq '{url,isDraft,isPrerelease,assets:[.assets[]|{name,size}]}'
+          test "$(gh release view v0.1.0-android-debug --json assets --jq '.assets | length')" -eq 2
