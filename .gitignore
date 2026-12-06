@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vite/
+.venv/
+.cache/
+coverage/
+*.tsbuildinfo
+*.log
+.DS_Store
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/

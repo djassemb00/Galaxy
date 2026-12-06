@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">مدار | MADAR</string>
+    <string name="title_activity_main">مدار | MADAR</string>
+    <string name="package_name">com.madar.galaxy</string>
+    <string name="custom_url_scheme">com.madar.galaxy</string>
+</resources>
