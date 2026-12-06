@@ -28,17 +28,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.2.0-android-debug \
+          gh release create v0.3.0-android-debug \
             apk/Madar-debug.apk apk/Madar-debug.apk.sha256 \
             --target "$GITHUB_SHA" \
-            --title 'مدار 0.2.0 — خريطة المجرة الموسّعة (نسخة تجريبية)' \
+            --title 'مدار 0.3.0 — تخصيص المستكشف (نسخة تجريبية)' \
             --prerelease \
-            --notes 'مدار 0.2.0: تصفّح قطاعات المجرة المولّدة عند الطلب؛ عُد إلى موقعك بضغطة؛ اختر قفزات وسيطة ضمن مدى 120 سنة ضوئية مع تكلفة وقود تختلف حسب المسافة. يحتفظ الحفظ بموقع الكوكب البعيد ويستعيده عند فتح اللعبة. نجح 20 اختبارًا وبناء أندرويد والتحقق من توقيع APK في GitHub Actions. حمّل Madar-debug.apk مع ملف SHA-256 للتحقق من سلامة التنزيل. يتطلب Android 8.0 (API 26) أو أحدث. تنبيه: هذا APK تجريبي موقّع بمفتاح تطوير قد يختلف عن مفتاح 0.1.0؛ قد يتطلب تثبيته إزالة التطبيق السابق، ما يمسح الحفظ المحلي. لا تُزل التطبيق السابق إن أردت الاحتفاظ بتقدمك. لم يُختبر على هاتف فعلي وليس إصدار Play Store.'
+            --notes 'مدار 0.3.0: افتح لوحة الشخصية لمعاينة المستكشف والمستكشفة بنموذجيهما ثلاثيي الأبعاد وحركة الوقوف، وأدر المعاينة بالسحب أو الأزرار. اختر أحد 3 تشطيبات لجسم البدلة و6 ألوان للتفاصيل؛ تظهر النتيجة على الشخصية في العالم وتُحفظ تلقائيًا. ملفات الحفظ القديمة متوافقة داخل اللعبة. نجح 25 اختبارًا وبناء أندرويد والتحقق من توقيع APK في GitHub Actions. حمّل Madar-debug.apk مع ملف SHA-256 للتحقق من سلامة التنزيل. يتطلب Android 8.0 (API 26) أو أحدث. تنبيه: هذا APK تجريبي موقّع بمفتاح تطوير قد يختلف عن مفتاح الإصدارات السابقة؛ إزالة التطبيق السابق قبل التثبيت تمسح الحفظ المحلي. لا تُزل التطبيق السابق إن أردت الاحتفاظ بتقدمك. لم يُختبر على هاتف فعلي وليس إصدار Play Store.'
 
       - name: Confirm that both release assets are available
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v0.2.0-android-debug --json url,isDraft,isPrerelease,assets \
+          gh release view v0.3.0-android-debug --json url,isDraft,isPrerelease,assets \
             --jq '{url,isDraft,isPrerelease,assets:[.assets[]|{name,size}]}'
-          test "$(gh release view v0.2.0-android-debug --json assets --jq '.assets | length')" -eq 2
+          test "$(gh release view v0.3.0-android-debug --json assets --jq '.assets | length')" -eq 2
