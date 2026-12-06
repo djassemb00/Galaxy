@@ -46,15 +46,15 @@ cd android
 
 ### ملف التثبيت المبني
 
-الإصدار المنشور: [مدار 0.1.0 التجريبي على GitHub Releases](https://github.com/djassemb00/Galaxy/releases/tag/v0.1.0-android-debug)، مع [رابط تحميل APK مباشر من الإصدار](https://github.com/djassemb00/Galaxy/releases/download/v0.1.0-android-debug/Madar-debug.apk).
+الإصدار الأحدث: [مدار 0.2.0 التجريبي على GitHub Releases](https://github.com/djassemb00/Galaxy/releases/tag/v0.2.0-android-debug)، مع [رابط تحميل APK مباشر](https://github.com/djassemb00/Galaxy/releases/download/v0.2.0-android-debug/Madar-debug.apk) و[ملف SHA-256](https://github.com/djassemb00/Galaxy/releases/download/v0.2.0-android-debug/Madar-debug.apk.sha256). يبقى [الإصدار الأول 0.1.0](https://github.com/djassemb00/Galaxy/releases/tag/v0.1.0-android-debug) متاحًا منفصلًا.
 
-**[حمّل مدار لأندرويد — APK تجريبي](apk/Madar-debug.apk)** (9,940,741 بايت). بُني بنجاح عبر [GitHub Actions](https://github.com/djassemb00/Galaxy/actions/runs/47659180632) باستخدام JDK 21 وAndroid SDK 35، بعد نجاح 16 اختبارًا. تحقق سير البناء من توقيع APK، وتحققنا أيضًا من [بصمة SHA-256](apk/Madar-debug.apk.sha256) ومن سلامة الأرشيف ووجود النماذج والصوتيات داخله. يتطلب **Android 8.0 أو أحدث**. للتثبيت من حاسوب يحتوي `adb`:
+**[حمّل مدار لأندرويد — APK تجريبي](apk/Madar-debug.apk)** (9,942,169 بايت). بُني بنجاح عبر [GitHub Actions](https://github.com/djassemb00/Galaxy/actions/runs/47662261903) باستخدام JDK 21 وAndroid SDK 35، بعد نجاح 20 اختبارًا. تحقق سير البناء من توقيع APK، وتحققنا أيضًا من [بصمة SHA-256](apk/Madar-debug.apk.sha256) ومن سلامة الأرشيف ووجود الشيفرة المحدثة داخله. يتطلب **Android 8.0 أو أحدث**. للتثبيت الجديد من حاسوب يحتوي `adb`:
 
 ```bash
-adb install -r apk/Madar-debug.apk
+adb install apk/Madar-debug.apk
 ```
 
-يمكن أيضًا نقل الملف إلى الهاتف وتثبيته بعد السماح بالتثبيت من مصدر الملف في إعدادات أندرويد. هذا **إصدار debug موقّع بمفتاح تطوير**، وليس إصدارًا إنتاجيًا مناسبًا لمتجر Play؛ ولم يُختبر بعد على هاتف فعلي.
+يمكن أيضًا نقل الملف إلى الهاتف وتثبيته بعد السماح بالتثبيت من مصدر الملف في إعدادات أندرويد. **تنبيه عند التحديث من 0.1.0:** هذا APK موقّع بمفتاح debug على عامل بناء وقد يختلف توقيعه بين الإصدارين؛ قد يرفض أندرويد تثبيته فوق الإصدار السابق. إزالة التطبيق السابق قبل التثبيت **تمسح الحفظ المحلي والتقدم**، فلا تفعل ذلك إن أردت الاحتفاظ به. لا تدعم النسخة الحالية تصدير الحفظ. هذا إصدار تطوير لا يناسب متجر Play، ولم يُختبر بعد على هاتف فعلي.
 
 لإعادة البناء، يستخدم `.github/workflows/android-debug.yml` عامل GitHub المزود بـAndroid SDK ويثبّت JDK 21، ثم يختبر اللعبة ويبني APK ويرفعه كملف Actions باسم `madar-android-debug-apk` ويحتفظ بنسخة على هذا الفرع. **لم تُثبَّت أدوات JDK/SDK داخل بيئة العمل المحلية**؛ لذا كان البناء الأصلي على عامل GitHub. التطبيق الناتج لا يحتاج إلى خادم خارجي أثناء اللعب.
 
