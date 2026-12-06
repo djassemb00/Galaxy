@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { AssetLibrary, type ModelId } from './assets';
+import { AssetLibrary, type ModelId, type ModelInstance } from './assets';
 import { BIOMES, CHUNK_SIZE, generateSettlement, heightAt, scatterChunk, type DecorationKind, type ResourceKind } from './procedural';
 import { HOME_SYSTEM, PHENOMENA, WARP_RANGE_LY, hashSeed, randomFrom, resolvePlanet, warpFuelCost, type Planet } from './galaxy';
-import { HOME_SHELTER_POSITION, ITEM_LABELS, RESOURCE_COLORS, RECIPES, SHELTER_RADIUS, SUIT_COLORS, advanceSurvival, craft, newGame, useItem, writeSave, type CrewId, type GameSave, type Recipe, type SuitColor } from './state';
+import { HOME_SHELTER_POSITION, ITEM_LABELS, RESOURCE_COLORS, RECIPES, SHELTER_RADIUS, advanceSurvival, craft, newGame, useItem, writeSave, type CrewId, type GameSave, type Recipe, type SuitColor, type SuitFinish } from './state';
 import { createAnomaly, createLandingPad, createResourceMarker, createSky, createTerrain, surfaceHeight } from './scene';
 
 export type TravelMode = 'foot' | 'ship' | 'rover';
@@ -445,7 +445,7 @@ export class GameEngine {
 
   private createAvatar(): void {
     this.removeAvatar();
-    const model = this.assets.create(this.save.crew, 2.25, SUIT_COLORS[this.save.suitColor].hex);
+    const model = this.assets.create(this.save.crew, 2.25, { color: this.save.suitColor, finish: this.save.suitFinish });
     this.avatar = model.object;
     this.avatar.rotation.y = Math.PI;
     this.avatarClips = model.clips;
@@ -641,8 +641,9 @@ export class GameEngine {
     this.frame = requestAnimationFrame(this.tick);
     const dt = Math.min((now - (this.lastFrame || now)) / 1000, 0.05);
     this.lastFrame = now;
-    if (this.ready && !this.paused) this.update(dt);
-    else if (this.ready) this.updateCamera(dt);
+    // Freeze the world while a panel is open; the live character preview has its own small renderer.
+    if (this.paused) return;
+    if (this.ready) this.update(dt);
     this.renderer.render(this.scene, this.camera);
   };
 
@@ -955,6 +956,18 @@ export class GameEngine {
     this.save.suitColor = color;
     this.createAvatar();
     this.changed();
+  }
+
+  setSuitFinish(finish: SuitFinish): void {
+    if (this.save.suitFinish === finish) return;
+    this.save.suitFinish = finish;
+    this.createAvatar();
+    this.changed();
+  }
+
+  /** Clone the same rig and paint used in the world; the caller owns its cloned materials. */
+  createCharacterPreview(crew: CrewId, color: SuitColor, finish: SuitFinish): ModelInstance | null {
+    return this.ready && !this.disposed ? this.assets.create(crew, 2.25, { color, finish }) : null;
   }
 
   travel(planetId: string): boolean {

@@ -4,7 +4,8 @@ import type { ResourceKind } from './procedural';
 export type ItemId = ResourceKind | 'oxygen' | 'battery' | 'medkit' | 'fuel' | 'ration';
 export type StructureKind = 'habitat' | 'generator';
 export type CrewId = 'explorer-m' | 'explorer-f';
-export type SuitColor = 'copper' | 'cyan' | 'white';
+export type SuitColor = 'copper' | 'cyan' | 'white' | 'violet' | 'lime' | 'amber';
+export type SuitFinish = 'graphite' | 'arctic' | 'dune';
 
 export interface Stats { health: number; oxygen: number; food: number; energy: number }
 export interface Position { x: number; z: number }
@@ -24,6 +25,7 @@ export interface GameSave {
   stats: Stats;
   crew: CrewId;
   suitColor: SuitColor;
+  suitFinish: SuitFinish;
   harvested: string[];
   discoveries: string[];
   structures: BuiltStructure[];
@@ -54,6 +56,16 @@ export const SUIT_COLORS: Record<SuitColor, { label: string; hex: string }> = {
   copper: { label: 'نحاسي', hex: '#e5a777' },
   cyan: { label: 'فيروزي', hex: '#83d9d9' },
   white: { label: 'أبيض', hex: '#e8ece7' },
+  violet: { label: 'بنفسجي', hex: '#be9eeb' },
+  lime: { label: 'ليموني', hex: '#b7dc8c' },
+  amber: { label: 'كهرماني', hex: '#f4ca76' },
+};
+
+/** Suit-only pigments. The graphite choice retains the source model's original materials. */
+export const SUIT_FINISHES: Record<SuitFinish, { label: string; primary: string; dark: string; trim: string }> = {
+  graphite: { label: 'غرافيت', primary: '#35494d', dark: '#15232a', trim: '#879594' },
+  arctic: { label: 'قطبي', primary: '#a9bfc3', dark: '#445966', trim: '#d5dfd9' },
+  dune: { label: 'رملي', primary: '#a48a70', dark: '#473d39', trim: '#d7b997' },
 };
 
 export const RECIPES: Recipe[] = [
@@ -72,7 +84,7 @@ export function newGame(): GameSave {
     shipPosition: { x: 8, z: -13 }, roverPosition: { x: -22, z: -18 }, shipFuel: 100,
     inventory: { iron: 0, crystal: 0, ice: 1, fiber: 0, oxygen: 1, battery: 1, medkit: 0, fuel: 1, ration: 0 },
     stats: { health: 100, oxygen: 100, food: 100, energy: 100 },
-    crew: 'explorer-m', suitColor: 'copper', harvested: [], discoveries: [], structures: [],
+    crew: 'explorer-m', suitColor: 'copper', suitFinish: 'graphite', harvested: [], discoveries: [], structures: [],
     progress: { gathered: 0, scans: 0, crafted: 0, warps: 0 },
   };
 }
@@ -106,7 +118,8 @@ export function readSave(): GameSave {
       shipFuel: finite(stored.shipFuel, 100, 0, 100),
       inventory, stats,
       crew: stored.crew === 'explorer-f' ? 'explorer-f' : 'explorer-m',
-      suitColor: stored.suitColor === 'cyan' || stored.suitColor === 'white' ? stored.suitColor : 'copper',
+      suitColor: typeof stored.suitColor === 'string' && Object.prototype.hasOwnProperty.call(SUIT_COLORS, stored.suitColor) ? stored.suitColor as SuitColor : 'copper',
+      suitFinish: typeof stored.suitFinish === 'string' && Object.prototype.hasOwnProperty.call(SUIT_FINISHES, stored.suitFinish) ? stored.suitFinish as SuitFinish : 'graphite',
       harvested: Array.isArray(stored.harvested) ? stored.harvested.filter((v): v is string => typeof v === 'string').slice(-5000) : [],
       discoveries: Array.isArray(stored.discoveries) ? stored.discoveries.filter((v): v is string => typeof v === 'string').slice(-500) : [],
       structures: Array.isArray(stored.structures) ? stored.structures.filter((s): s is BuiltStructure =>

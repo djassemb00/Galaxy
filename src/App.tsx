@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Activity, ArrowLeft, ArrowUp, BatteryCharging, Box, Compass, Crosshair, Droplets, Fuel, Gamepad2, Heart, Info, Map, Menu, Package, Radio, Rocket, ScanLine, Shield, Sparkles, UserRound, Utensils, Wind, X, Zap } from 'lucide-react';
 import { GameEngine, type Telemetry } from './game/engine';
 import { MODEL_IDS } from './game/assets';
 import { HOME_SYSTEM, PHENOMENA, PLANET_LABELS, resolvePlanet, sectorForSystem } from './game/galaxy';
-import { mission, readSave, thermalDamageRate, type GameSave } from './game/state';
+import { mission, readSave, thermalDamageRate, type CrewId, type GameSave, type SuitColor, type SuitFinish } from './game/state';
 import { BIOMES } from './game/procedural';
 import { GalaxyMap } from './components/GalaxyMap';
 import { InventoryPanel } from './components/InventoryPanel';
@@ -48,6 +48,8 @@ export default function App() {
   const [toast, setToast] = useState<Toast | null>(null);
   const [showHint, setShowHint] = useState(true);
   const [verticalHeld, setVerticalHeld] = useState<'up' | 'down' | null>(null);
+  const createPreview = useCallback((crew: CrewId, color: SuitColor, finish: SuitFinish) =>
+    engineRef.current?.createCharacterPreview(crew, color, finish) ?? null, []);
 
   function playSound(kind: 'scan' | 'pickup' | 'craft' | 'warp' | 'ui' | 'error') {
     if (!soundRef.current) return;
@@ -134,7 +136,7 @@ export default function App() {
           <button className="brand-mark" onClick={() => open('help')} aria-label="دليل اللعبة"><span className="brand-orbit"><i /></span></button>
           <div className="brand-words"><strong>MADAR <span>مدار</span></strong><small>BEYOND THE HORIZON</small></div>
           <span className="brand-divider" />
-          <div className="expedition-label"><span>رحلة الاستكشاف</span><small>الإصدار التجريبي <b>0.2</b></small></div>
+          <div className="expedition-label"><span>رحلة الاستكشاف</span><small>الإصدار التجريبي <b>0.3</b></small></div>
         </div>
         <div className="top-location"><span className="live-dot" /> <span>القطاع {sector.x} / {sector.z} · {system.name}</span><i /> <span>{telemetry.time} توقيت محلي</span></div>
         <div className="top-actions">
@@ -218,7 +220,7 @@ export default function App() {
 
     {panel === 'map' && <GalaxyMap save={save} onClose={close} onTravel={planetId => engineRef.current?.travel(planetId) || false} />}
     {panel === 'inventory' && <InventoryPanel save={save} onClose={close} onCraft={id => engineRef.current?.makeById(id)} onUse={item => engineRef.current?.use(item)} />}
-    {panel === 'crew' && <CrewPanel save={save} onClose={close} onCrew={crew => engineRef.current?.setCrew(crew)} onColor={color => engineRef.current?.setSuitColor(color)} />}
+    {panel === 'crew' && <CrewPanel save={save} onClose={close} onCrew={crew => engineRef.current?.setCrew(crew)} onColor={color => engineRef.current?.setSuitColor(color)} onFinish={finish => engineRef.current?.setSuitFinish(finish)} createPreview={createPreview} />}
     {panel === 'help' && <HelpPanel onClose={close} onReset={() => engineRef.current?.reset()} soundEnabled={soundEnabled} onSoundToggle={() => setSoundEnabled(value => !value)} />}
   </div>;
 }

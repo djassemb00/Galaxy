@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GALAXY_SEED, HOME_SYSTEM, generateSector, resolvePlanet, sectorForSystem } from './galaxy';
-import { RECIPES, advanceSurvival, canCraft, craft, mission, newGame, readSave, thermalDamageRate, useItem } from './state';
+import { RECIPES, advanceSurvival, canCraft, craft, mission, newGame, readSave, thermalDamageRate, useItem, writeSave } from './state';
 
 describe('survival and crafting', () => {
   it('does not craft without resources or make inventory negative', () => {
@@ -85,6 +85,29 @@ describe('survival and crafting', () => {
       expect(restored.structures).toHaveLength(1);
       expect(restored.structures[0].id).toBe('valid');
       expect(restored.inventory.iron).toBe(0);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('restores the new appearance without changing a save file version', () => {
+    const data = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: (key: string, value: string) => data.set(key, value),
+    });
+    try {
+      const saved = { ...newGame(), crew: 'explorer-f' as const, suitColor: 'violet' as const, suitFinish: 'arctic' as const };
+      writeSave(saved);
+      expect(readSave()).toMatchObject({ version: 1, crew: 'explorer-f', suitColor: 'violet', suitFinish: 'arctic' });
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('keeps old character saves compatible and ignores invalid palette names', () => {
+    let saved: unknown = { ...newGame(), suitColor: 'cyan', suitFinish: undefined };
+    vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(saved) });
+    try {
+      expect(readSave()).toMatchObject({ suitColor: 'cyan', suitFinish: 'graphite' });
+      saved = { ...newGame(), suitColor: '__proto__', suitFinish: 'invalid' };
+      expect(readSave()).toMatchObject({ suitColor: 'copper', suitFinish: 'graphite' });
     } finally { vi.unstubAllGlobals(); }
   });
 

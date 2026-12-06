@@ -23,12 +23,13 @@ export function HelpPanel({ onClose, onReset, soundEnabled, onSoundToggle }: Pro
           </div>
           <div className="help-highlight muted"><ScanLine size={21} /><div><b>على الهاتف</b><p>استخدم عصا الحركة يسار الشاشة، واسحب يمين الشاشة لتدوير الكاميرا. أزرار المسح والتفاعل والقفز ظاهرة على الشاشة.</p></div></div>
           <div className="help-highlight muted"><Thermometer size={21} /><div><b>احتمِ من المناخ القاسي</b><p>في العوالم شديدة الحرارة أو البرودة، تفقد الصحة خارج المأوى. ابقَ قرب قباب القاعدة أو مآوي المستوطنات أو ابنِ مأوى جديدًا؛ وتحميك المركبات أثناء قيادتها.</p></div></div>
+          <div className="help-highlight muted"><ShieldCheck size={21} /><div><b>تخصيص الشخصية</b><p>افتح لوحة الشخصية من الشريط العلوي أو بالمفتاح P. اسحب المعاينة لتدوير النموذج، واختر لون جسم البدلة وتفاصيلها. تظهر التغييرات في العالم وتُحفظ تلقائيًا.</p></div></div>
           <div className="section-heading"><span><ShieldCheck size={17} /> عن هذا الإصدار</span></div>
           <p className="help-paragraph">هذه نسخة أولية قابلة للعب، وليست محاكاة فلكية كاملة: مقاييس المجرة والمدارات محفوظة كبيانات فيزيائية تقريبية، بينما يُعرض محيط الهبوط محليًا بالأمتار لأداء مناسب على الهاتف. تصفّح قطاعات جديدة بأسهم الأطلس، ثم اضغط «موقعي» للعودة؛ القفزة الواحدة محدودة بـ١٢٠ سنة ضوئية ويزداد استهلاك الوقود مع المسافة. العوالم والموارد والمستوطنات تُولَّد من بذرة ثابتة.</p>
           <button className="sound-toggle" onClick={onSoundToggle}>{soundEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />} المؤثرات الصوتية <span>{soundEnabled ? 'مفعّلة' : 'معطّلة'}</span></button>
           <button className="reset-button" onClick={() => { if (window.confirm('هل تريد بدء رحلة جديدة؟ سيُحذف التقدم المحفوظ على هذا الجهاز.')) { onReset(); onClose(); } }}><RotateCcw size={16} /> ابدأ رحلة جديدة</button>
         </div>
-        <div className="drawer-footer"><span className="footer-dot" /> مدار · نسخة استكشافية 0.1</div>
+        <div className="drawer-footer"><span className="footer-dot" /> مدار · نسخة استكشافية 0.3</div>
       </div>
     </div>
   );

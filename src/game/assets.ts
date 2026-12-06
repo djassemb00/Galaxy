@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
+import { suitMaterialColor } from './appearance';
+import { SUIT_COLORS, type SuitColor, type SuitFinish } from './state';
 
 export const MODEL_IDS = [
   'explorer-m', 'explorer-f', 'ship', 'rover', 'dome', 'habitat', 'habitat-long',
@@ -10,6 +12,8 @@ export const MODEL_IDS = [
 ] as const;
 
 export type ModelId = typeof MODEL_IDS[number];
+// Placeholders may be reused by the world and the character preview.
+const placeholderGeometry = new THREE.DodecahedronGeometry(0.4, 0);
 export interface ModelInstance { object: THREE.Group; animationRoot: THREE.Object3D; clips: THREE.AnimationClip[] }
 
 export class AssetLibrary {
@@ -33,14 +37,15 @@ export class AssetLibrary {
     }));
   }
 
-  create(id: ModelId, height?: number, tint?: string): ModelInstance {
+  create(id: ModelId, height?: number, appearance?: { color: SuitColor; finish: SuitFinish }): ModelInstance {
     const gltf = this.assets.get(id);
     const group = new THREE.Group();
     if (!gltf) {
       const mesh = new THREE.Mesh(
-        new THREE.DodecahedronGeometry((height || 2) * 0.4, 0),
-        new THREE.MeshStandardMaterial({ color: tint || '#8da6a2', roughness: 0.8 }),
+        placeholderGeometry,
+        new THREE.MeshStandardMaterial({ color: appearance ? SUIT_COLORS[appearance.color].hex : '#8da6a2', roughness: 0.8 }),
       );
+      mesh.scale.setScalar(height || 2);
       mesh.position.y = (height || 2) * 0.42;
       group.add(mesh);
       return { object: group, animationRoot: mesh, clips: [] };
@@ -57,16 +62,17 @@ export class AssetLibrary {
       if (!(child instanceof THREE.Mesh)) return;
       child.castShadow = true;
       child.receiveShadow = true;
-      if (tint) {
+      if (appearance && (id === 'explorer-m' || id === 'explorer-f')) {
         const materials = Array.isArray(child.material) ? child.material : [child.material];
-        child.material = materials.map((material) => {
-          const copy = material.clone();
-          if (copy instanceof THREE.MeshStandardMaterial && /accent|lightblue|scifi_light|blue/i.test(copy.name)) {
-            copy.color = new THREE.Color(tint);
+        const painted = materials.map(material => {
+          const copy = material.clone(); // Do not recolour shared GLB materials (or another character).
+          if (copy instanceof THREE.MeshStandardMaterial) {
+            const color = suitMaterialColor(id, copy.name, appearance.color, appearance.finish);
+            if (color) copy.color.set(color);
           }
           return copy;
         });
-        if (child.material.length === 1) child.material = child.material[0];
+        child.material = painted.length === 1 ? painted[0] : painted;
       }
     });
     return { object: group, animationRoot: model, clips: gltf.animations };
