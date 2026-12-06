@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AU_KM, GALAXY_RADIUS_LY, HOME_SYSTEM, LIGHT_YEAR_KM, distanceLy, equilibriumTemperatureC, findPlanet, generateNeighborhood, generateSector, orbitPeriodYears } from './galaxy';
+import { AU_KM, GALAXY_RADIUS_LY, GALAXY_SEED, HOME_SYSTEM, LIGHT_YEAR_KM, WARP_RANGE_LY, chartSystems, distanceLy, equilibriumTemperatureC, findPlanet, generateNeighborhood, generateSector, orbitPeriodYears, resolvePlanet, sectorForSystem, warpFuelCost } from './galaxy';
 
 describe('galactic generation and scale separation', () => {
   it('keeps physical units explicit instead of putting light-years in the scene', () => {
@@ -32,7 +32,42 @@ describe('galactic generation and scale separation', () => {
     expect(systems.map(system => system.id).length).toBe(new Set(systems.map(system => system.id)).size);
   });
 
+  it('opens deterministic sector charts beyond the starting neighbourhood', () => {
+    const chart = chartSystems(GALAXY_SEED, 3, -2);
+    expect(chart).toEqual(chartSystems(GALAXY_SEED, 3, -2));
+    expect(chart.length).toBeGreaterThan(15);
+    expect(chart.some(system => system.id.startsWith('s3_-2_'))).toBe(true);
+    expect(chart.some(system => system.id === HOME_SYSTEM.id)).toBe(false);
+    expect(new Set(chart.map(system => system.id)).size).toBe(chart.length);
+    expect(new Set(chart.map(system => system.planets[0].name)).size).toBeGreaterThan(5);
+  });
+
+  it('resolves remote planets from their IDs without retaining every sector in memory', () => {
+    const far = generateSector(GALAXY_SEED, 3, -2)[0];
+    const planet = far.planets[0];
+    expect(sectorForSystem(far.id)).toEqual({ x: 3, z: -2 });
+    expect(sectorForSystem(HOME_SYSTEM.id)).toEqual({ x: 0, z: 0 });
+    expect(resolvePlanet(planet.id)).toEqual({ planet, system: far });
+    expect(resolvePlanet('auro-7')?.system.id).toBe(HOME_SYSTEM.id);
+    expect(resolvePlanet('s3_-2_9-p1')).toBeUndefined();
+    expect(resolvePlanet('s9999_0_0-p1')).toBeUndefined();
+    expect(resolvePlanet('s3_-2_0-p99')).toBeUndefined();
+    expect(resolvePlanet('unknown')).toBeUndefined();
+  });
+
+  it('charges by jump distance and disallows crossing the galaxy at once', () => {
+    const near = generateSector(GALAXY_SEED, 1, 0)[0];
+    const far = generateSector(GALAXY_SEED, 3, 0)[0];
+    expect(warpFuelCost(HOME_SYSTEM, HOME_SYSTEM)).toBe(8);
+    expect(distanceLy(HOME_SYSTEM, near)).toBeLessThan(WARP_RANGE_LY);
+    expect(warpFuelCost(HOME_SYSTEM, near)).toBeGreaterThan(8);
+    expect(warpFuelCost(HOME_SYSTEM, near)).toBe(warpFuelCost(near, HOME_SYSTEM));
+    expect(distanceLy(HOME_SYSTEM, far)).toBeGreaterThan(WARP_RANGE_LY);
+    expect(warpFuelCost(HOME_SYSTEM, far)).toBeNull();
+  });
+
   it('rejects fractional sector coordinates', () => {
     expect(() => generateSector(1, 0.4, 0)).toThrow();
+    expect(() => chartSystems(1, 0, 0.5)).toThrow();
   });
 });

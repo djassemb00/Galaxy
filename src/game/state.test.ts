@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { HOME_SYSTEM } from './galaxy';
+import { GALAXY_SEED, HOME_SYSTEM, generateSector, resolvePlanet, sectorForSystem } from './galaxy';
 import { RECIPES, advanceSurvival, canCraft, craft, mission, newGame, readSave, thermalDamageRate, useItem } from './state';
 
 describe('survival and crafting', () => {
@@ -85,6 +85,20 @@ describe('survival and crafting', () => {
       expect(restored.structures).toHaveLength(1);
       expect(restored.structures[0].id).toBe('valid');
       expect(restored.inventory.iron).toBe(0);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('restores a landing world outside the starting chart with fuel and coordinates', () => {
+    const remote = generateSector(GALAXY_SEED, 3, -2)[0].planets[0];
+    const saved = { ...newGame(), planetId: remote.id, shipFuel: 37, position: { x: 325, z: -90 } };
+    vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(saved) });
+    try {
+      const restored = readSave();
+      expect(restored.planetId).toBe(remote.id);
+      expect(restored.shipFuel).toBe(37);
+      expect(restored.position).toEqual({ x: 325, z: -90 });
+      expect(resolvePlanet(restored.planetId, restored.seed)?.planet).toEqual(remote);
+      expect(sectorForSystem(resolvePlanet(restored.planetId, restored.seed)!.system.id)).toEqual({ x: 3, z: -2 });
     } finally { vi.unstubAllGlobals(); }
   });
 

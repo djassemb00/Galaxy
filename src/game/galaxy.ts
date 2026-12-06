@@ -6,6 +6,9 @@ export const LIGHT_YEAR_KM = 9.4607e12;
 export const AU_KM = 149_597_870.7;
 export const EARTH_RADIUS_KM = 6_371;
 export const GALAXY_SEED = 240719;
+export const SECTOR_SIZE_LY = 64;
+export const WARP_RANGE_LY = 120; // fictional range of one jump, not a physical speed limit
+const HOME_OFFSET_LY = 26_000; // position of the home system relative to the galactic centre
 
 export type PlanetKind = 'desert' | 'temperate' | 'ice' | 'volcanic' | 'ocean' | 'gas' | 'neptunian';
 export type StarClass = 'M' | 'K' | 'G' | 'F' | 'A' | 'B' | 'O';
@@ -136,7 +139,7 @@ function makePlanet(seed: number, index: number, previousOrbit: number, luminosi
   const radiusKm = Math.round(gas ? (kind === 'gas' ? 32_000 : 17_000) + rng() * (kind === 'gas' ? 39_000 : 12_000) : 2_500 + rng() * 7_300);
   const atmosphere = gas ? 'غلاف كثيف بلا سطح صلب' : kind === 'temperate' || kind === 'ocean' ? 'غلاف جوي قابل للتنفس' : 'غلاف رقيق — يلزم الأكسجين';
   return {
-    id: `${systemId}-p${index + 1}`, name: `${syllables[hashSeed(seed, index) % syllables.length]}-${index + 1}`,
+    id: `${systemId}-p${index + 1}`, name: `${syllables[hashSeed(seed, systemId, index) % syllables.length]}-${index + 1}`,
     kind, radiusKm, orbitAU,
     // A greenhouse/geothermal gameplay approximation, not an observed value.
     temperatureC: Math.round(equilibrium + (gas ? 0 : kind === 'volcanic' ? 110 : 25)),
@@ -164,10 +167,10 @@ export function generateSector(seed: number, sectorX: number, sectorZ: number): 
   if (sectorX === 0 && sectorZ === 0) result.push(HOME_SYSTEM);
   const count = 2 + Math.floor(rng() * 3);
   for (let slot = 0; slot < count; slot++) {
-    const xLy = sectorX * 64 + (rng() - 0.5) * 60;
-    const zLy = sectorZ * 64 + (rng() - 0.5) * 60;
+    const xLy = sectorX * SECTOR_SIZE_LY + (rng() - 0.5) * 60;
+    const zLy = sectorZ * SECTOR_SIZE_LY + (rng() - 0.5) * 60;
     // Home is ~26,000 ly from the galactic centre, within a 50,000 ly disc.
-    if (Math.hypot(26_000 + xLy, zLy) > GALAXY_RADIUS_LY) continue;
+    if (Math.hypot(HOME_OFFSET_LY + xLy, zLy) > GALAXY_RADIUS_LY) continue;
     const id = `s${sectorX}_${sectorZ}_${slot}`;
     const classification = starClass(rng());
     const [lowMass, highMass] = starMass[classification];
@@ -193,14 +196,47 @@ export function generateSector(seed: number, sectorX: number, sectorZ: number): 
   return result;
 }
 
-export function generateNeighborhood(seed = GALAXY_SEED): StarSystem[] {
-  const systems = [HOME_SYSTEM];
-  for (let z = -1; z <= 1; z++) {
-    for (let x = -1; x <= 1; x++) {
-      systems.push(...generateSector(seed, x, z).filter(system => system.id !== HOME_SYSTEM.id));
-    }
+/** Chart nine nearby sectors without storing a whole galaxy in memory. */
+export function chartSystems(seed: number, centerX: number, centerZ: number): StarSystem[] {
+  if (!Number.isInteger(centerX) || !Number.isInteger(centerZ)) throw new Error('Sector coordinates must be integers');
+  const systems: StarSystem[] = [];
+  for (let z = centerZ - 1; z <= centerZ + 1; z++) {
+    for (let x = centerX - 1; x <= centerX + 1; x++) systems.push(...generateSector(seed, x, z));
   }
-  return systems.sort((a, b) => distanceLy(HOME_SYSTEM, a) - distanceLy(HOME_SYSTEM, b));
+  const centreX = centerX * SECTOR_SIZE_LY, centreZ = centerZ * SECTOR_SIZE_LY;
+  return systems.sort((a, b) => Math.hypot(a.xLy - centreX, a.zLy - centreZ) - Math.hypot(b.xLy - centreX, b.zLy - centreZ));
+}
+
+export function generateNeighborhood(seed = GALAXY_SEED): StarSystem[] {
+  return chartSystems(seed, 0, 0);
+}
+
+/** Decode bounded sector coordinates from an ID; resolvePlanet checks that it exists. */
+export function sectorForSystem(systemId: string): { x: number; z: number } | null {
+  if (systemId === HOME_SYSTEM.id) return { x: 0, z: 0 };
+  const match = /^s(-?\d{1,4})_(-?\d{1,4})_[0-3]$/.exec(systemId);
+  if (!match) return null;
+  const x = Number(match[1]), z = Number(match[2]);
+  return Math.abs(x) <= 1200 && Math.abs(z) <= 800 ? { x, z } : null;
+}
+
+export function resolvePlanet(id: string, seed = GALAXY_SEED): { planet: Planet; system: StarSystem } | undefined {
+  const home = HOME_SYSTEM.planets.find(planet => planet.id === id);
+  if (home) return { planet: home, system: HOME_SYSTEM };
+  const match = /^(s-?\d{1,4}_-?\d{1,4}_[0-3])-p[1-6]$/.exec(id);
+  if (!match) return undefined;
+  const sector = sectorForSystem(match[1]);
+  if (!sector) return undefined;
+  const system = generateSector(seed, sector.x, sector.z).find(item => item.id === match[1]);
+  const planet = system?.planets.find(item => item.id === id);
+  return system && planet ? { planet, system } : undefined;
+}
+
+/** Jump limits and fuel costs are gameplay rules; distances are in light-years. */
+export function warpFuelCost(from: StarSystem, to: StarSystem): number | null {
+  if (from.id === to.id) return 8;
+  const distance = distanceLy(from, to);
+  return distance <= WARP_RANGE_LY ? 15 + Math.ceil(distance / 6) : null;
 }
 
 export function findPlanet(systems: StarSystem[], id: string): { planet: Planet; system: StarSystem } | undefined {

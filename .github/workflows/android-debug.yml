@@ -6,6 +6,9 @@ on:
       - arena/a6004571-galaxy
     paths-ignore:
       - 'apk/**'
+      - '.github/workflows/publish-debug-release.yml'
+      - 'README.md'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:

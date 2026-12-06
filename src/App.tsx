@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Activity, ArrowLeft, ArrowUp, BatteryCharging, Box, Compass, Crosshair, Droplets, Fuel, Gamepad2, Heart, Info, Map, Menu, Package, Radio, Rocket, ScanLine, Shield, Sparkles, UserRound, Utensils, Wind, X, Zap } from 'lucide-react';
 import { GameEngine, type Telemetry } from './game/engine';
 import { MODEL_IDS } from './game/assets';
-import { GALAXY_SEED, PHENOMENA, PLANET_LABELS, findPlanet, generateNeighborhood } from './game/galaxy';
+import { HOME_SYSTEM, PHENOMENA, PLANET_LABELS, resolvePlanet, sectorForSystem } from './game/galaxy';
 import { mission, readSave, thermalDamageRate, type GameSave } from './game/state';
 import { BIOMES } from './game/procedural';
 import { GalaxyMap } from './components/GalaxyMap';
@@ -16,7 +16,8 @@ type Toast = { id: number; text: string; tone: 'normal' | 'warning' | 'success' 
 
 function initialTelemetry(save: GameSave): Telemetry {
   return { mode: 'foot', x: save.position.x, z: save.position.z, altitude: 0, heading: 0, speed: 0,
-    time: '18:38', stats: { ...save.stats }, fuel: save.shipFuel, target: null, radar: [], scanActive: false, planetName: 'أورو-7', sheltered: false };
+    time: '18:38', stats: { ...save.stats }, fuel: save.shipFuel, target: null, radar: [], scanActive: false,
+    planetName: resolvePlanet(save.planetId, save.seed)?.planet.name || HOME_SYSTEM.planets[0].name, sheltered: false };
 }
 
 const toArabic = (value: number, digits = 0) => new Intl.NumberFormat('ar-DZ', { maximumFractionDigits: digits }).format(value);
@@ -40,7 +41,6 @@ export default function App() {
   const soundRef = useRef(soundEnabled);
   const [save, setSave] = useState(readSave);
   const [telemetry, setTelemetry] = useState(() => initialTelemetry(save));
-  const systems = useMemo(() => generateNeighborhood(GALAXY_SEED), []);
   const [panel, setPanel] = useState<Panel>(null);
   const [loadProgress, setLoadProgress] = useState<{ loaded: number; total: number }>({ loaded: 0, total: MODEL_IDS.length });
   const [ready, setReady] = useState(false);
@@ -66,7 +66,7 @@ export default function App() {
   useEffect(() => {
     if (!canvasRef.current) return;
     try {
-      const engine = new GameEngine(canvasRef.current, save, systems, {
+      const engine = new GameEngine(canvasRef.current, save, {
         onTelemetry: setTelemetry,
         onSave: setSave,
         onSound: playSound,
@@ -109,8 +109,9 @@ export default function App() {
   }, []);
   useEffect(() => { if (verticalHeld === null) engineRef.current?.setVerticalInput(0); }, [verticalHeld]);
 
-  const location = findPlanet(systems, save.planetId) || { planet: systems[0].planets[0], system: systems[0] };
+  const location = resolvePlanet(save.planetId, save.seed) || { planet: HOME_SYSTEM.planets[0], system: HOME_SYSTEM };
   const { planet, system } = location;
+  const sector = sectorForSystem(system.id) || { x: 0, z: 0 };
   const planetOrdinal = system.planets.findIndex(item => item.id === planet.id) + 1;
   const task = mission(save);
   const theme = BIOMES[planet.kind];
@@ -133,9 +134,9 @@ export default function App() {
           <button className="brand-mark" onClick={() => open('help')} aria-label="دليل اللعبة"><span className="brand-orbit"><i /></span></button>
           <div className="brand-words"><strong>MADAR <span>مدار</span></strong><small>BEYOND THE HORIZON</small></div>
           <span className="brand-divider" />
-          <div className="expedition-label"><span>رحلة الاستكشاف</span><small>الإصدار التجريبي <b>0.1</b></small></div>
+          <div className="expedition-label"><span>رحلة الاستكشاف</span><small>الإصدار التجريبي <b>0.2</b></small></div>
         </div>
-        <div className="top-location"><span className="live-dot" /> <span>{system.id === 'helios' ? 'القطاع 07' : 'القطاع المجاور'} / {system.name}</span><i /> <span>{telemetry.time} توقيت محلي</span></div>
+        <div className="top-location"><span className="live-dot" /> <span>القطاع {sector.x} / {sector.z} · {system.name}</span><i /> <span>{telemetry.time} توقيت محلي</span></div>
         <div className="top-actions">
           <button onClick={() => open('map')} className="top-action" title="خريطة المجرة (M)"><Map size={18} /><span>المجرة</span></button>
           <button onClick={() => open('inventory')} className="top-action" title="المخزون (I)"><Package size={18} /><span>المخزون</span></button>
@@ -215,7 +216,7 @@ export default function App() {
     {!ready && !error && <div className="loading-screen"><div className="loading-brand"><span className="loading-symbol">✦</span><span>MADAR <b>مدار</b></span></div><div className="loading-message"><span className="eyebrow">EXPEDITION 01 / PREPARING WORLD</span><h2>كل رحلة تبدأ بخطوة.</h2><p>نجهّز المركبة والعالم من حولك...</p><div className="loading-bar"><span style={{ width: `${loadProgress.loaded / Math.max(1, loadProgress.total) * 100}%` }} /></div><small>{Math.round(loadProgress.loaded / Math.max(1, loadProgress.total) * 100)}% · تحميل النماذج ثلاثية الأبعاد</small></div><div className="loading-bottom">مجرة إجرائية · استكشاف · بقاء</div></div>}
     {error && <div className="error-screen"><Radio size={35} /><h2>فقدنا الاتصال بالعالم</h2><p>{error}</p><button onClick={() => window.location.reload()}>إعادة المحاولة</button></div>}
 
-    {panel === 'map' && <GalaxyMap systems={systems} save={save} onClose={close} onTravel={planetId => engineRef.current?.travel(planetId) || false} />}
+    {panel === 'map' && <GalaxyMap save={save} onClose={close} onTravel={planetId => engineRef.current?.travel(planetId) || false} />}
     {panel === 'inventory' && <InventoryPanel save={save} onClose={close} onCraft={id => engineRef.current?.makeById(id)} onUse={item => engineRef.current?.use(item)} />}
     {panel === 'crew' && <CrewPanel save={save} onClose={close} onCrew={crew => engineRef.current?.setCrew(crew)} onColor={color => engineRef.current?.setSuitColor(color)} />}
     {panel === 'help' && <HelpPanel onClose={close} onReset={() => engineRef.current?.reset()} soundEnabled={soundEnabled} onSoundToggle={() => setSoundEnabled(value => !value)} />}

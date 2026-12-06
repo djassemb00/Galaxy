@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { AssetLibrary, type ModelId } from './assets';
 import { BIOMES, CHUNK_SIZE, generateSettlement, heightAt, scatterChunk, type DecorationKind, type ResourceKind } from './procedural';
-import { HOME_SYSTEM, PHENOMENA, findPlanet, hashSeed, randomFrom, type Planet, type StarSystem } from './galaxy';
+import { HOME_SYSTEM, PHENOMENA, WARP_RANGE_LY, hashSeed, randomFrom, resolvePlanet, warpFuelCost, type Planet } from './galaxy';
 import { HOME_SHELTER_POSITION, ITEM_LABELS, RESOURCE_COLORS, RECIPES, SHELTER_RADIUS, SUIT_COLORS, advanceSurvival, craft, newGame, useItem, writeSave, type CrewId, type GameSave, type Recipe, type SuitColor } from './state';
 import { createAnomaly, createLandingPad, createResourceMarker, createSky, createTerrain, surfaceHeight } from './scene';
 
@@ -71,7 +71,6 @@ const RESOURCE_MODEL: Record<ResourceKind, ModelId> = { iron: 'rock-spire', crys
 const RESOURCE_HEIGHT: Record<ResourceKind, number> = { iron: 1.35, crystal: 1.25, ice: 1.25, fiber: 1.5 };
 
 export class GameEngine {
-  readonly systems: StarSystem[];
   save: GameSave;
   planet: Planet;
   ready = false;
@@ -124,12 +123,11 @@ export class GameEngine {
   private currentChunk = '';
   private resizeObserver: ResizeObserver;
 
-  constructor(canvas: HTMLCanvasElement, save: GameSave, systems: StarSystem[], callbacks: EngineCallbacks) {
+  constructor(canvas: HTMLCanvasElement, save: GameSave, callbacks: EngineCallbacks) {
     this.canvas = canvas;
     this.save = save;
-    this.systems = systems;
     this.callbacks = callbacks;
-    const savedPlanet = findPlanet(systems, save.planetId)?.planet;
+    const savedPlanet = resolvePlanet(save.planetId, save.seed)?.planet;
     this.planet = savedPlanet?.landable ? savedPlanet : HOME_SYSTEM.planets[0];
     if (this.planet.id !== save.planetId) {
       this.save.planetId = this.planet.id;
@@ -841,7 +839,7 @@ export class GameEngine {
       this.save.stats.energy = Math.min(100, this.save.stats.energy + 50);
       this.callbacks.onToast('تم شحن طاقة البدلة.', 'success');
     } else if (target.kind === 'anomaly' || target.kind === 'creature') {
-      const label = target.kind === 'anomaly' ? PHENOMENA[findPlanet(this.systems, this.planet.id)?.system.phenomenon || 'asteroids'].label : target.label;
+      const label = target.kind === 'anomaly' ? PHENOMENA[resolvePlanet(this.planet.id, this.save.seed)?.system.phenomenon || 'asteroids'].label : target.label;
       if (!this.save.discoveries.includes(target.id + this.planet.id)) {
         this.save.discoveries.push(target.id + this.planet.id);
         this.save.progress.scans++;
@@ -881,7 +879,7 @@ export class GameEngine {
     if (!this.save.discoveries.includes(discoveryId)) {
       this.save.discoveries.push(discoveryId);
       this.save.progress.scans++;
-      const system = findPlanet(this.systems, this.planet.id)?.system;
+      const system = resolvePlanet(this.planet.id, this.save.seed)?.system;
       this.callbacks.onToast(`تم رصد ${system ? PHENOMENA[system.phenomenon].label : 'ظاهرة جديدة'} بالقرب منك.`, 'success');
     } else this.callbacks.onToast('اكتمل المسح. تم تحديد الموارد المحيطة.', 'success');
     this.changed();
@@ -961,12 +959,13 @@ export class GameEngine {
 
   travel(planetId: string): boolean {
     if (!this.ready) return false;
-    const found = findPlanet(this.systems, planetId);
+    const found = resolvePlanet(planetId, this.save.seed);
     if (!found) return false;
     if (!found.planet.landable) { this.callbacks.onToast('لا يمكن الهبوط على كوكب بلا سطح صلب.', 'warning'); return false; }
     if (planetId === this.planet.id) { this.callbacks.onToast('أنت بالفعل على هذا الكوكب.'); return false; }
-    const currentSystem = findPlanet(this.systems, this.planet.id)?.system;
-    const fuelCost = currentSystem?.id === found.system.id ? 8 : 22;
+    const currentSystem = resolvePlanet(this.planet.id, this.save.seed)?.system || HOME_SYSTEM;
+    const fuelCost = warpFuelCost(currentSystem, found.system);
+    if (fuelCost === null) { this.callbacks.onToast(`الوجهة خارج مدى القفز (${WARP_RANGE_LY} سنة ضوئية). انتقل إلى نظام أقرب.`, 'warning'); return false; }
     if (this.save.shipFuel < fuelCost) { this.callbacks.onToast('وقود المركبة غير كافٍ. اصنع خلية وقود.', 'warning'); return false; }
     this.save.shipFuel -= fuelCost;
     this.save.planetId = planetId;
