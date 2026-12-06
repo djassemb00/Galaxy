@@ -51,13 +51,20 @@ jobs:
         working-directory: android
         run: |
           set -o pipefail
-          ./gradlew --no-daemon --console=plain assembleDebug 2>&1 | tee ../gradle-build.log
+          ./gradlew --no-daemon --console=plain --stacktrace assembleDebug 2>&1 | tee ../gradle-build.log
 
       - name: Report Android build failure
         if: failure()
         run: |
           if [ -f gradle-build.log ]; then
-            tail -n 35 gradle-build.log | while IFS= read -r line; do echo "::error::$line"; done
+            { grep -iE 'FAILURE:|What went wrong|Could not|error:|Exception|out of memory|failed' gradle-build.log || true; } | tail -n 20 | while IFS= read -r line; do echo "::error::$line"; done
+            mkdir -p apk
+            cp gradle-build.log apk/build-diagnostics.txt
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add apk/build-diagnostics.txt
+            git commit -m 'Record Android build diagnostics [skip ci]' || exit 0
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
       - name: Verify APK and checksum
