@@ -21,24 +21,36 @@ jobs:
 
       - name: Verify the APK before publishing
         run: |
+          test "$(node -p 'require("./package.json").version')" = '0.4.0'
           test -s apk/Madar-debug.apk
           sha256sum -c apk/Madar-debug.apk.sha256
+          unzip -tq apk/Madar-debug.apk
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          with ZipFile('apk/Madar-debug.apk') as archive:
+              names = archive.namelist()
+              scripts = [name for name in names if name.startswith('assets/public/assets/index-') and name.endswith('.js')]
+              assert len(scripts) == 1
+              assert all(f'assets/public/models/explorer-{crew}.glb' in names for crew in ('m', 'f'))
+              code = archive.read(scripts[0])
+              assert b'packStyle' in code and b'pack-antenna' in code
+          PY
 
       - name: Publish the Android debug prerelease
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.3.0-android-debug \
+          gh release create v0.4.0-android-debug \
             apk/Madar-debug.apk apk/Madar-debug.apk.sha256 \
             --target "$GITHUB_SHA" \
-            --title 'مدار 0.3.0 — تخصيص المستكشف (نسخة تجريبية)' \
+            --title 'مدار 0.4.0 — تجهيزات المستكشف (نسخة تجريبية)' \
             --prerelease \
-            --notes 'مدار 0.3.0: افتح لوحة الشخصية لمعاينة المستكشف والمستكشفة بنموذجيهما ثلاثيي الأبعاد وحركة الوقوف، وأدر المعاينة بالسحب أو الأزرار. اختر أحد 3 تشطيبات لجسم البدلة و6 ألوان للتفاصيل؛ تظهر النتيجة على الشخصية في العالم وتُحفظ تلقائيًا. ملفات الحفظ القديمة متوافقة داخل اللعبة. نجح 25 اختبارًا وبناء أندرويد والتحقق من توقيع APK في GitHub Actions. حمّل Madar-debug.apk مع ملف SHA-256 للتحقق من سلامة التنزيل. يتطلب Android 8.0 (API 26) أو أحدث. تنبيه: هذا APK تجريبي موقّع بمفتاح تطوير قد يختلف عن مفتاح الإصدارات السابقة؛ إزالة التطبيق السابق قبل التثبيت تمسح الحفظ المحلي. لا تُزل التطبيق السابق إن أردت الاحتفاظ بتقدمك. لم يُختبر على هاتف فعلي وليس إصدار Play Store.'
+            --notes 'مدار 0.4.0: أُضيفت ثلاثة خيارات لتجهيزات الظهر في لوحة الشخصية: بلا حقيبة، حقيبة ميدانية، وحقيبة مسح بأسطوانتين وهوائي. تتحرك التجهيزات مع المستكشف والمستكشفة في العالم والمعاينة ثلاثية الأبعاد؛ يمكنك تدوير المعاينة أو تبديل عرض الأمام والخلف. تتوافق مع ألوان وتشطيبات البدلة وتُحفظ تلقائيًا، وتعود ملفات الحفظ القديمة إلى خيار بلا حقيبة. هذه الخيارات شكلية ولا تزيد السعة أو الأكسجين. نجح 28 اختبارًا وبناء أندرويد والتحقق من توقيع APK وسلامة الملف في GitHub Actions. حمّل Madar-debug.apk مع ملف SHA-256 للتحقق من التنزيل. يتطلب Android 8.0 (API 26) أو أحدث. تنبيه: هذا APK تجريبي موقّع بمفتاح تطوير قد يختلف عن مفتاح الإصدارات السابقة؛ إزالة التطبيق السابق قبل التثبيت تمسح الحفظ المحلي. لا تُزل التطبيق السابق إن أردت الاحتفاظ بتقدمك. لم يُختبر على هاتف فعلي وليس إصدار Play Store.'
 
       - name: Confirm that both release assets are available
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v0.3.0-android-debug --json url,isDraft,isPrerelease,assets \
+          gh release view v0.4.0-android-debug --json url,isDraft,isPrerelease,assets \
             --jq '{url,isDraft,isPrerelease,assets:[.assets[]|{name,size}]}'
-          test "$(gh release view v0.3.0-android-debug --json assets --jq '.assets | length')" -eq 2
+          test "$(gh release view v0.4.0-android-debug --json assets --jq '.assets | length')" -eq 2

@@ -4,7 +4,7 @@
 
 ## ما الذي يمكن تجربته الآن؟
 
-- التحرك بشخصية ثلاثية الأبعاد من منظور الشخص الثالث، مع المشي والجري والقفز وحركات التفاعل؛ نموذجان متحركان للمستكشف، ومعاينة حية قابلة للتدوير في لوحة الشخصية، و٣ تشطيبات للبدلة و٦ ألوان لتفاصيلها تُحفظ تلقائيًا.
+- التحرك بشخصية ثلاثية الأبعاد من منظور الشخص الثالث، مع المشي والجري والقفز وحركات التفاعل؛ نموذجان متحركان للمستكشف، ومعاينة حية قابلة للتدوير وعرض الأمام والخلف. اختر من ٣ تشطيبات للبدلة و٦ ألوان لتفاصيلها، وبلا حقيبة أو حقيبة ميدانية أو حقيبة مسح تتحرك مع الشخصية؛ يُحفظ المظهر تلقائيًا. التجهيزات شكلية ولا تغيّر موارد اللعب.
 - عالم هبوط يتولّد في قطع تضاريس متصلة (48 مترًا للقطعة) وتُحمَّل حول اللاعب فقط. تختلف الألوان والنباتات والصخور والماء والضباب بين العوالم الصحراوية والمعتدلة والجليدية والبركانية والمحيطية.
 - نجوم وأنظمة وكواكب قابلة للتوليد من بذرة ثابتة؛ خريطة تتصفح قطاعات جديدة عند الطلب وتُعيد فتح موقعك بعد حفظ اللعبة، ومدارات بوحدات AU وأنصاف أقطار بالكيلومترات ومسافات بين الأنظمة بالسنوات الضوئية. مدى القفزة الواحدة 120 سنة ضوئية وتزداد كلفة الوقود مع المسافة؛ العمالقة الغازية لا يُسمح بالهبوط عليها.
 - مستوطنة هبوط ومستوطنات إضافية موزّعة إجرائيًا مع مخطط مبانٍ وممرات؛ إنشاء مأوى أو مولّد من قائمة الصناعة.
@@ -46,9 +46,9 @@ cd android
 
 ### ملف التثبيت المبني
 
-الإصدار الأحدث: [مدار 0.3.0 التجريبي على GitHub Releases](https://github.com/djassemb00/Galaxy/releases/tag/v0.3.0-android-debug)، مع [رابط تحميل APK مباشر](https://github.com/djassemb00/Galaxy/releases/download/v0.3.0-android-debug/Madar-debug.apk) و[ملف SHA-256](https://github.com/djassemb00/Galaxy/releases/download/v0.3.0-android-debug/Madar-debug.apk.sha256). تبقى الإصدارات السابقة [0.2.0](https://github.com/djassemb00/Galaxy/releases/tag/v0.2.0-android-debug) و[0.1.0](https://github.com/djassemb00/Galaxy/releases/tag/v0.1.0-android-debug) متاحة منفصلة.
+الإصدار الأحدث: [مدار 0.4.0 التجريبي على GitHub Releases](https://github.com/djassemb00/Galaxy/releases/tag/v0.4.0-android-debug)، مع [رابط تحميل APK مباشر](https://github.com/djassemb00/Galaxy/releases/download/v0.4.0-android-debug/Madar-debug.apk) و[ملف SHA-256](https://github.com/djassemb00/Galaxy/releases/download/v0.4.0-android-debug/Madar-debug.apk.sha256). تبقى الإصدارات السابقة [0.3.0](https://github.com/djassemb00/Galaxy/releases/tag/v0.3.0-android-debug) و[0.2.0](https://github.com/djassemb00/Galaxy/releases/tag/v0.2.0-android-debug) و[0.1.0](https://github.com/djassemb00/Galaxy/releases/tag/v0.1.0-android-debug) متاحة منفصلة.
 
-**[حمّل مدار لأندرويد — APK تجريبي](apk/Madar-debug.apk)** (9,945,369 بايت). بُني بنجاح عبر [GitHub Actions](https://github.com/djassemb00/Galaxy/actions/runs/47664663360) باستخدام JDK 21 وAndroid SDK 35، بعد نجاح 25 اختبارًا. تحقق سير البناء من توقيع APK، وتحققنا أيضًا من [بصمة SHA-256](apk/Madar-debug.apk.sha256) ومن سلامة الأرشيف ووجود نموذجي الشخصية والواجهة المحدثة داخله. يتطلب **Android 8.0 أو أحدث**. للتثبيت الجديد من حاسوب يحتوي `adb`:
+**[حمّل مدار لأندرويد — APK تجريبي](apk/Madar-debug.apk)** (9,946,865 بايت). بُني بنجاح عبر [GitHub Actions](https://github.com/djassemb00/Galaxy/actions/runs/47679102009) باستخدام JDK 21 وAndroid SDK 35، بعد نجاح 28 اختبارًا. تحقق سير البناء من توقيع APK؛ وتحققنا أيضًا من [بصمة SHA-256](apk/Madar-debug.apk.sha256) وسلامة الأرشيف ووجود نموذجي الشخصية وشيفرة التجهيزات داخله. يتطلب **Android 8.0 أو أحدث**. للتثبيت الجديد من حاسوب يحتوي `adb`:
 
 ```bash
 adb install apk/Madar-debug.apk
@@ -76,7 +76,7 @@ adb install apk/Madar-debug.apk
 - `src/game/galaxy.ts`: تعريف المقاييس الفيزيائية ومولد القطاعات والنجوم والكواكب.
 - `src/game/procedural.ts`: ارتفاعات التضاريس، الموارد، البيئات ومخططات المستوطنات الحتمية.
 - `src/game/scene.ts` و`src/game/engine.ts`: عرض Three.js، تحميل نماذج glTF، تدفق القطع، الشخصيات والمركبات.
-- `src/game/state.ts` و`src/game/appearance.ts`: البقاء والصناعة والحفظ وألوان البدلة؛ `src/components/`: واجهة اللعب والخريطة ومعاينة الشخصية ثلاثية الأبعاد.
+- `src/game/state.ts` و`src/game/appearance.ts` و`src/game/equipment.ts`: البقاء والصناعة والحفظ وألوان البدلة والتجهيزات المتحركة؛ `src/components/`: واجهة اللعب والخريطة ومعاينة الشخصية ثلاثية الأبعاد.
 - `public/models/`: 28 نموذجًا مرخّصًا CC0؛ [مصادر الأصول وشروطها](ASSETS.md).
 - [مرجع الظواهر الفلكية وحدود المحاكاة](docs/ASTRONOMY.md).
 
