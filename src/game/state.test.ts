@@ -95,19 +95,19 @@ describe('survival and crafting', () => {
       setItem: (key: string, value: string) => data.set(key, value),
     });
     try {
-      const saved = { ...newGame(), crew: 'explorer-f' as const, suitColor: 'violet' as const, suitFinish: 'arctic' as const };
+      const saved = { ...newGame(), crew: 'explorer-f' as const, suitColor: 'violet' as const, suitFinish: 'arctic' as const, packStyle: 'survey' as const };
       writeSave(saved);
-      expect(readSave()).toMatchObject({ version: 1, crew: 'explorer-f', suitColor: 'violet', suitFinish: 'arctic' });
+      expect(readSave()).toMatchObject({ version: 1, crew: 'explorer-f', suitColor: 'violet', suitFinish: 'arctic', packStyle: 'survey' });
     } finally { vi.unstubAllGlobals(); }
   });
 
   it('keeps old character saves compatible and ignores invalid palette names', () => {
-    let saved: unknown = { ...newGame(), suitColor: 'cyan', suitFinish: undefined };
+    let saved: unknown = { ...newGame(), suitColor: 'cyan', suitFinish: undefined, packStyle: undefined };
     vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(saved) });
     try {
-      expect(readSave()).toMatchObject({ suitColor: 'cyan', suitFinish: 'graphite' });
-      saved = { ...newGame(), suitColor: '__proto__', suitFinish: 'invalid' };
-      expect(readSave()).toMatchObject({ suitColor: 'copper', suitFinish: 'graphite' });
+      expect(readSave()).toMatchObject({ suitColor: 'cyan', suitFinish: 'graphite', packStyle: 'none' });
+      saved = { ...newGame(), suitColor: '__proto__', suitFinish: 'invalid', packStyle: '__proto__' };
+      expect(readSave()).toMatchObject({ suitColor: 'copper', suitFinish: 'graphite', packStyle: 'none' });
     } finally { vi.unstubAllGlobals(); }
   });
 

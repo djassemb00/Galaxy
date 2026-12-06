@@ -6,6 +6,7 @@ export type StructureKind = 'habitat' | 'generator';
 export type CrewId = 'explorer-m' | 'explorer-f';
 export type SuitColor = 'copper' | 'cyan' | 'white' | 'violet' | 'lime' | 'amber';
 export type SuitFinish = 'graphite' | 'arctic' | 'dune';
+export type PackStyle = 'none' | 'field' | 'survey';
 
 export interface Stats { health: number; oxygen: number; food: number; energy: number }
 export interface Position { x: number; z: number }
@@ -26,6 +27,7 @@ export interface GameSave {
   crew: CrewId;
   suitColor: SuitColor;
   suitFinish: SuitFinish;
+  packStyle: PackStyle;
   harvested: string[];
   discoveries: string[];
   structures: BuiltStructure[];
@@ -68,6 +70,13 @@ export const SUIT_FINISHES: Record<SuitFinish, { label: string; primary: string;
   dune: { label: 'رملي', primary: '#a48a70', dark: '#473d39', trim: '#d7b997' },
 };
 
+/** Visual-only gear. The default retains the silhouettes of existing saves. */
+export const PACK_STYLES: Record<PackStyle, { label: string; description: string }> = {
+  none: { label: 'بلا حقيبة', description: 'الهيئة الأساسية' },
+  field: { label: 'ميدانية', description: 'حقيبة ومشابك' },
+  survey: { label: 'مسح', description: 'أسطوانتان وهوائي' },
+};
+
 export const RECIPES: Recipe[] = [
   { id: 'oxygen', label: 'عبوة أكسجين', description: 'استعد 45 وحدة أكسجين', output: '× 1', cost: { iron: 2, ice: 1 }, item: 'oxygen', icon: 'oxygen' },
   { id: 'battery', label: 'بطارية الماسح', description: 'أعد شحن طاقة البدلة', output: '× 1', cost: { crystal: 2, iron: 1 }, item: 'battery', icon: 'battery' },
@@ -84,7 +93,7 @@ export function newGame(): GameSave {
     shipPosition: { x: 8, z: -13 }, roverPosition: { x: -22, z: -18 }, shipFuel: 100,
     inventory: { iron: 0, crystal: 0, ice: 1, fiber: 0, oxygen: 1, battery: 1, medkit: 0, fuel: 1, ration: 0 },
     stats: { health: 100, oxygen: 100, food: 100, energy: 100 },
-    crew: 'explorer-m', suitColor: 'copper', suitFinish: 'graphite', harvested: [], discoveries: [], structures: [],
+    crew: 'explorer-m', suitColor: 'copper', suitFinish: 'graphite', packStyle: 'none', harvested: [], discoveries: [], structures: [],
     progress: { gathered: 0, scans: 0, crafted: 0, warps: 0 },
   };
 }
@@ -120,6 +129,7 @@ export function readSave(): GameSave {
       crew: stored.crew === 'explorer-f' ? 'explorer-f' : 'explorer-m',
       suitColor: typeof stored.suitColor === 'string' && Object.prototype.hasOwnProperty.call(SUIT_COLORS, stored.suitColor) ? stored.suitColor as SuitColor : 'copper',
       suitFinish: typeof stored.suitFinish === 'string' && Object.prototype.hasOwnProperty.call(SUIT_FINISHES, stored.suitFinish) ? stored.suitFinish as SuitFinish : 'graphite',
+      packStyle: typeof stored.packStyle === 'string' && Object.prototype.hasOwnProperty.call(PACK_STYLES, stored.packStyle) ? stored.packStyle as PackStyle : 'none',
       harvested: Array.isArray(stored.harvested) ? stored.harvested.filter((v): v is string => typeof v === 'string').slice(-5000) : [],
       discoveries: Array.isArray(stored.discoveries) ? stored.discoveries.filter((v): v is string => typeof v === 'string').slice(-500) : [],
       structures: Array.isArray(stored.structures) ? stored.structures.filter((s): s is BuiltStructure =>

@@ -3,7 +3,7 @@ import { Activity, ArrowLeft, ArrowUp, BatteryCharging, Box, Compass, Crosshair,
 import { GameEngine, type Telemetry } from './game/engine';
 import { MODEL_IDS } from './game/assets';
 import { HOME_SYSTEM, PHENOMENA, PLANET_LABELS, resolvePlanet, sectorForSystem } from './game/galaxy';
-import { mission, readSave, thermalDamageRate, type CrewId, type GameSave, type SuitColor, type SuitFinish } from './game/state';
+import { mission, readSave, thermalDamageRate, type CrewId, type GameSave, type PackStyle, type SuitColor, type SuitFinish } from './game/state';
 import { BIOMES } from './game/procedural';
 import { GalaxyMap } from './components/GalaxyMap';
 import { InventoryPanel } from './components/InventoryPanel';
@@ -48,8 +48,8 @@ export default function App() {
   const [toast, setToast] = useState<Toast | null>(null);
   const [showHint, setShowHint] = useState(true);
   const [verticalHeld, setVerticalHeld] = useState<'up' | 'down' | null>(null);
-  const createPreview = useCallback((crew: CrewId, color: SuitColor, finish: SuitFinish) =>
-    engineRef.current?.createCharacterPreview(crew, color, finish) ?? null, []);
+  const createPreview = useCallback((crew: CrewId, color: SuitColor, finish: SuitFinish, pack: PackStyle) =>
+    engineRef.current?.createCharacterPreview(crew, color, finish, pack) ?? null, []);
 
   function playSound(kind: 'scan' | 'pickup' | 'craft' | 'warp' | 'ui' | 'error') {
     if (!soundRef.current) return;
@@ -220,7 +220,7 @@ export default function App() {
 
     {panel === 'map' && <GalaxyMap save={save} onClose={close} onTravel={planetId => engineRef.current?.travel(planetId) || false} />}
     {panel === 'inventory' && <InventoryPanel save={save} onClose={close} onCraft={id => engineRef.current?.makeById(id)} onUse={item => engineRef.current?.use(item)} />}
-    {panel === 'crew' && <CrewPanel save={save} onClose={close} onCrew={crew => engineRef.current?.setCrew(crew)} onColor={color => engineRef.current?.setSuitColor(color)} onFinish={finish => engineRef.current?.setSuitFinish(finish)} createPreview={createPreview} />}
+    {panel === 'crew' && <CrewPanel save={save} onClose={close} onCrew={crew => engineRef.current?.setCrew(crew)} onColor={color => engineRef.current?.setSuitColor(color)} onFinish={finish => engineRef.current?.setSuitFinish(finish)} onPack={pack => engineRef.current?.setPackStyle(pack)} createPreview={createPreview} />}
     {panel === 'help' && <HelpPanel onClose={close} onReset={() => engineRef.current?.reset()} soundEnabled={soundEnabled} onSoundToggle={() => setSoundEnabled(value => !value)} />}
   </div>;
 }

@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { suitMaterialColor } from './appearance';
-import { SUIT_COLORS, type SuitColor, type SuitFinish } from './state';
+import { attachPack } from './equipment';
+import { SUIT_COLORS, type PackStyle, type SuitColor, type SuitFinish } from './state';
 
 export const MODEL_IDS = [
   'explorer-m', 'explorer-f', 'ship', 'rover', 'dome', 'habitat', 'habitat-long',
@@ -37,7 +38,7 @@ export class AssetLibrary {
     }));
   }
 
-  create(id: ModelId, height?: number, appearance?: { color: SuitColor; finish: SuitFinish }): ModelInstance {
+  create(id: ModelId, height?: number, appearance?: { color: SuitColor; finish: SuitFinish; pack: PackStyle }): ModelInstance {
     const gltf = this.assets.get(id);
     const group = new THREE.Group();
     if (!gltf) {
@@ -75,6 +76,9 @@ export class AssetLibrary {
         child.material = painted.length === 1 ? painted[0] : painted;
       }
     });
+    if (appearance && (id === 'explorer-m' || id === 'explorer-f')) {
+      attachPack(model, appearance.pack, appearance.color, appearance.finish);
+    }
     return { object: group, animationRoot: model, clips: gltf.animations };
   }
 }

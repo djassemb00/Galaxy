@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { RotateCcw, RotateCw, UserRound } from 'lucide-react';
+import { Backpack, RotateCcw, RotateCw, UserRound } from 'lucide-react';
 import * as THREE from 'three';
 import type { ModelInstance } from '../game/assets';
-import type { CrewId, SuitColor, SuitFinish } from '../game/state';
+import { disposeExplorerAppearance } from '../game/equipment';
+import type { CrewId, PackStyle, SuitColor, SuitFinish } from '../game/state';
 
 type Props = {
   crew: CrewId;
   color: SuitColor;
   finish: SuitFinish;
-  createModel: (crew: CrewId, color: SuitColor, finish: SuitFinish) => ModelInstance | null;
+  pack: PackStyle;
+  createModel: (crew: CrewId, color: SuitColor, finish: SuitFinish, pack: PackStyle) => ModelInstance | null;
 };
 
 type Preview = {
@@ -24,23 +26,17 @@ function removeModel(preview: Preview): void {
   preview.mixer?.stopAllAction();
   preview.mixer = null;
   if (!preview.instance) return;
-  // Model geometry is shared with the game. Only the cloned suit materials belong to this preview.
-  const materials = new Set<THREE.Material>();
-  preview.instance.object.traverse(object => {
-    if (object instanceof THREE.Mesh) {
-      const list = Array.isArray(object.material) ? object.material : [object.material];
-      list.forEach(material => materials.add(material));
-    }
-  });
-  materials.forEach(material => material.dispose());
+  disposeExplorerAppearance(preview.instance.object);
   preview.stage.remove(preview.instance.object);
   preview.instance = null;
 }
 
-export function CharacterPreview({ crew, color, finish, createModel }: Props) {
+export function CharacterPreview({ crew, color, finish, pack, createModel }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<Preview | null>(null);
   const dragRef = useRef<{ id: number; x: number } | null>(null);
+  const lastPack = useRef(pack);
+  const [rearView, setRearView] = useState(pack !== 'none');
   const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
@@ -69,7 +65,7 @@ export function CharacterPreview({ crew, color, finish, createModel }: Props) {
     camera.position.set(0, 1.15, 4.6);
     camera.lookAt(0, 1.13, 0);
     const stage = new THREE.Group();
-    stage.rotation.y = -0.22;
+    stage.rotation.y = pack === 'none' ? -0.22 : Math.PI - 0.22;
     scene.add(stage);
     scene.add(new THREE.HemisphereLight('#f2fbef', '#647783', 2.6));
     const key = new THREE.DirectionalLight('#fff3dc', 3.1);
@@ -121,7 +117,7 @@ export function CharacterPreview({ crew, color, finish, createModel }: Props) {
     if (!preview) return;
     removeModel(preview);
     try {
-      const instance = createModel(crew, color, finish);
+      const instance = createModel(crew, color, finish, pack);
       if (!instance) { setUnavailable(true); return; }
       preview.instance = instance;
       preview.stage.add(instance.object);
@@ -134,10 +130,30 @@ export function CharacterPreview({ crew, color, finish, createModel }: Props) {
     } catch {
       setUnavailable(true);
     }
-  }, [crew, color, finish, createModel]);
+  }, [crew, color, finish, pack, createModel]);
+
+  useEffect(() => {
+    if (lastPack.current === pack) return;
+    // Show the newly equipped item immediately; the user may turn back to the front at any time.
+    if (previewRef.current) previewRef.current.stage.rotation.y = pack === 'none' ? -0.22 : Math.PI - 0.22;
+    setRearView(pack !== 'none');
+    lastPack.current = pack;
+  }, [pack]);
+
+  function toggleView() {
+    const next = !rearView;
+    if (previewRef.current) previewRef.current.stage.rotation.y = next ? Math.PI - 0.22 : -0.22;
+    setRearView(next);
+  }
+
+  function syncView(angle: number) {
+    setRearView(Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) > Math.PI / 2);
+  }
 
   function rotate(direction: number) {
-    if (previewRef.current) previewRef.current.stage.rotation.y += direction * Math.PI / 4;
+    if (!previewRef.current) return;
+    previewRef.current.stage.rotation.y += direction * Math.PI / 4;
+    syncView(previewRef.current.stage.rotation.y);
   }
 
   return (
@@ -149,6 +165,7 @@ export function CharacterPreview({ crew, color, finish, createModel }: Props) {
         onPointerMove={event => {
           if (dragRef.current?.id !== event.pointerId || !previewRef.current) return;
           previewRef.current.stage.rotation.y += (event.clientX - dragRef.current.x) * 0.012;
+          syncView(previewRef.current.stage.rotation.y);
           dragRef.current.x = event.clientX;
         }}
         onPointerUp={event => { if (dragRef.current?.id === event.pointerId) dragRef.current = null; }}
@@ -158,6 +175,7 @@ export function CharacterPreview({ crew, color, finish, createModel }: Props) {
       <div className="character-preview-controls">
         <button type="button" onClick={() => rotate(-1)} aria-label="تدوير الشخصية يسارًا"><RotateCcw size={16} /></button>
         <span>اسحب لتدوير الشخصية</span>
+        <button type="button" onClick={toggleView} aria-label={rearView ? 'إظهار وجه الشخصية' : 'إظهار ظهر الشخصية'} title={rearView ? 'عرض الأمام' : 'عرض الظهر'}><Backpack size={16} /></button>
         <button type="button" onClick={() => rotate(1)} aria-label="تدوير الشخصية يمينًا"><RotateCw size={16} /></button>
       </div>
     </div>

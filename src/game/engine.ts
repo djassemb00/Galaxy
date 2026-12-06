@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { AssetLibrary, type ModelId, type ModelInstance } from './assets';
+import { disposeExplorerAppearance } from './equipment';
 import { BIOMES, CHUNK_SIZE, generateSettlement, heightAt, scatterChunk, type DecorationKind, type ResourceKind } from './procedural';
 import { HOME_SYSTEM, PHENOMENA, WARP_RANGE_LY, hashSeed, randomFrom, resolvePlanet, warpFuelCost, type Planet } from './galaxy';
-import { HOME_SHELTER_POSITION, ITEM_LABELS, RESOURCE_COLORS, RECIPES, SHELTER_RADIUS, advanceSurvival, craft, newGame, useItem, writeSave, type CrewId, type GameSave, type Recipe, type SuitColor, type SuitFinish } from './state';
+import { HOME_SHELTER_POSITION, ITEM_LABELS, RESOURCE_COLORS, RECIPES, SHELTER_RADIUS, advanceSurvival, craft, newGame, useItem, writeSave, type CrewId, type GameSave, type PackStyle, type Recipe, type SuitColor, type SuitFinish } from './state';
 import { createAnomaly, createLandingPad, createResourceMarker, createSky, createTerrain, surfaceHeight } from './scene';
 
 export type TravelMode = 'foot' | 'ship' | 'rover';
@@ -429,14 +430,7 @@ export class GameEngine {
   private removeAvatar(): void {
     this.avatarMixer?.stopAllAction();
     if (this.avatar) {
-      const materials = new Set<THREE.Material>();
-      this.avatar.traverse(object => {
-        if (object instanceof THREE.Mesh) {
-          const list = Array.isArray(object.material) ? object.material : [object.material];
-          list.forEach(material => materials.add(material));
-        }
-      });
-      materials.forEach(material => material.dispose());
+      disposeExplorerAppearance(this.avatar);
       this.world.remove(this.avatar);
     }
     this.avatar = null;
@@ -445,7 +439,7 @@ export class GameEngine {
 
   private createAvatar(): void {
     this.removeAvatar();
-    const model = this.assets.create(this.save.crew, 2.25, { color: this.save.suitColor, finish: this.save.suitFinish });
+    const model = this.assets.create(this.save.crew, 2.25, { color: this.save.suitColor, finish: this.save.suitFinish, pack: this.save.packStyle });
     this.avatar = model.object;
     this.avatar.rotation.y = Math.PI;
     this.avatarClips = model.clips;
@@ -965,9 +959,16 @@ export class GameEngine {
     this.changed();
   }
 
-  /** Clone the same rig and paint used in the world; the caller owns its cloned materials. */
-  createCharacterPreview(crew: CrewId, color: SuitColor, finish: SuitFinish): ModelInstance | null {
-    return this.ready && !this.disposed ? this.assets.create(crew, 2.25, { color, finish }) : null;
+  setPackStyle(pack: PackStyle): void {
+    if (this.save.packStyle === pack) return;
+    this.save.packStyle = pack;
+    this.createAvatar();
+    this.changed();
+  }
+
+  /** Clone the same animated rig, paint and gear used in the world. */
+  createCharacterPreview(crew: CrewId, color: SuitColor, finish: SuitFinish, pack: PackStyle): ModelInstance | null {
+    return this.ready && !this.disposed ? this.assets.create(crew, 2.25, { color, finish, pack }) : null;
   }
 
   travel(planetId: string): boolean {
