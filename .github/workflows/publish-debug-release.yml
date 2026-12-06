@@ -1,6 +1,11 @@
 name: Publish Madar Android prerelease
 
 on:
+  push:
+    branches:
+      - arena/a6004571-galaxy
+    paths:
+      - '.github/workflows/publish-debug-release.yml'
   workflow_dispatch:
 
 permissions:
