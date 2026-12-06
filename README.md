@@ -46,6 +46,8 @@ cd android
 
 ### ملف التثبيت المبني
 
+الإصدار المنشور: [مدار 0.1.0 التجريبي على GitHub Releases](https://github.com/djassemb00/Galaxy/releases/tag/v0.1.0-android-debug)، مع [رابط تحميل APK مباشر من الإصدار](https://github.com/djassemb00/Galaxy/releases/download/v0.1.0-android-debug/Madar-debug.apk).
+
 **[حمّل مدار لأندرويد — APK تجريبي](apk/Madar-debug.apk)** (9,940,741 بايت). بُني بنجاح عبر [GitHub Actions](https://github.com/djassemb00/Galaxy/actions/runs/47659180632) باستخدام JDK 21 وAndroid SDK 35، بعد نجاح 16 اختبارًا. تحقق سير البناء من توقيع APK، وتحققنا أيضًا من [بصمة SHA-256](apk/Madar-debug.apk.sha256) ومن سلامة الأرشيف ووجود النماذج والصوتيات داخله. يتطلب **Android 8.0 أو أحدث**. للتثبيت من حاسوب يحتوي `adb`:
 
 ```bash
