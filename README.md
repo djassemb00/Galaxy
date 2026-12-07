@@ -61,7 +61,7 @@ cd android
 
 الإصدار الأحدث: [مدار 0.4.0 التجريبي على GitHub Releases](https://github.com/djassemb00/Galaxy/releases/tag/v0.4.0-android-debug)، مع [رابط تحميل APK مباشر](https://github.com/djassemb00/Galaxy/releases/download/v0.4.0-android-debug/Madar-debug.apk) و[ملف SHA-256](https://github.com/djassemb00/Galaxy/releases/download/v0.4.0-android-debug/Madar-debug.apk.sha256). تبقى الإصدارات السابقة [0.3.0](https://github.com/djassemb00/Galaxy/releases/tag/v0.3.0-android-debug) و[0.2.0](https://github.com/djassemb00/Galaxy/releases/tag/v0.2.0-android-debug) و[0.1.0](https://github.com/djassemb00/Galaxy/releases/tag/v0.1.0-android-debug) متاحة منفصلة.
 
-**[حمّل مدار لأندرويد — APK تجريبي](apk/Madar-debug.apk)** (9,946,865 بايت). بُني بنجاح عبر [GitHub Actions](https://github.com/djassemb00/Galaxy/actions/runs/47679102009) باستخدام JDK 21 وAndroid SDK 35، بعد نجاح 28 اختبارًا. تحقق سير البناء من توقيع APK؛ وتحققنا أيضًا من [بصمة SHA-256](apk/Madar-debug.apk.sha256) وسلامة الأرشيف ووجود نموذجي الشخصية وشيفرة التجهيزات داخله. يتطلب **Android 8.0 أو أحدث**. للتثبيت الجديد من حاسوب يحتوي `adb`:
+**[ملف APK التجريبي على هذا الفرع](apk/Madar-debug.apk)** (9,946,921 بايت) هو إعادة بناء لنفس الإصدار بعد إضافة دعم ملف HTML؛ أما ملف الإصدار المنشور أعلاه فبقي كما هو. بُني ملف الفرع بنجاح عبر [GitHub Actions](https://github.com/djassemb00/Galaxy/actions/runs/47923913816) باستخدام JDK 21 وAndroid SDK 35، بعد نجاح 30 اختبارًا. تحقق سير البناء من توقيع APK؛ وتحققنا أيضًا من [بصمة SHA-256](apk/Madar-debug.apk.sha256) وسلامة الأرشيف ووجود نموذجي الشخصية وشيفرة التجهيزات داخله. يتطلب **Android 8.0 أو أحدث**. للتثبيت الجديد من حاسوب يحتوي `adb`:
 
 ```bash
 adb install apk/Madar-debug.apk
