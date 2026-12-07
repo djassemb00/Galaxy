@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { suitMaterialColor } from './appearance';
+import { assetUrl } from './asset-url';
 import { attachPack } from './equipment';
 import { SUIT_COLORS, type PackStyle, type SuitColor, type SuitFinish } from './state';
 
@@ -26,7 +27,7 @@ export class AssetLibrary {
     let loaded = 0;
     await Promise.all(MODEL_IDS.map(async (id) => {
       try {
-        const gltf = await loader.loadAsync(`/models/${id}.glb`);
+        const gltf = await loader.loadAsync(assetUrl(`/models/${id}.glb`));
         this.assets.set(id, gltf);
         // Cache the bind-pose box; instances share geometry and textures.
         this.boxes.set(id, new THREE.Box3().setFromObject(gltf.scene));

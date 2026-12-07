@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
+    "build:html": "npm run build && node scripts/build-html.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
     "android:add": "npm run build && cap add android",

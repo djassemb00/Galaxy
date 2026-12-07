@@ -1,2 +1,4 @@
 # Keep Windows Gradle launcher usable while storing normalized text in Git.
 android/gradlew.bat text eol=crlf
+# Large self-contained deliverable; the readable generator lives in scripts/.
+Madar.html -diff linguist-generated

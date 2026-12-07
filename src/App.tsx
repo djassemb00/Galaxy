@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Activity, ArrowLeft, ArrowUp, BatteryCharging, Box, Compass, Crosshair, Droplets, Fuel, Gamepad2, Heart, Info, Map, Menu, Package, Radio, Rocket, ScanLine, Shield, Sparkles, UserRound, Utensils, Wind, X, Zap } from 'lucide-react';
 import { GameEngine, type Telemetry } from './game/engine';
 import { MODEL_IDS } from './game/assets';
+import { assetUrl } from './game/asset-url';
 import { HOME_SYSTEM, PHENOMENA, PLANET_LABELS, resolvePlanet, sectorForSystem } from './game/galaxy';
 import { mission, readSave, thermalDamageRate, type CrewId, type GameSave, type PackStyle, type SuitColor, type SuitFinish } from './game/state';
 import { BIOMES } from './game/procedural';
@@ -54,7 +55,7 @@ export default function App() {
   function playSound(kind: 'scan' | 'pickup' | 'craft' | 'warp' | 'ui' | 'error') {
     if (!soundRef.current) return;
     try {
-      const audio = new Audio(`/audio/${kind}.ogg`);
+      const audio = new Audio(assetUrl(`/audio/${kind}.ogg`));
       audio.volume = kind === 'warp' ? 0.34 : 0.28;
       void audio.play().catch(() => { /* The platform may not have unlocked audio yet. */ });
     } catch { /* Sound is optional; the game remains playable. */ }
